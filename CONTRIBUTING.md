@@ -4,7 +4,7 @@
 
 ## 开发与验证
 
-1. Fork 仓库，从最新的 `main` 创建分支。按 [README](README.md#源码运行与验证) 配置 Windows x64、Go 和 MinGW-w64。检查网页脚本还需要 Node.js 24。
+1. Fork 仓库，从最新的 `main` 创建分支。按 [中文 README](README.zh-CN.md#源码运行与验证) 配置 Windows x64、Go 和 MinGW-w64。检查网页脚本还需要 Node.js 24。
 2. 一个 PR 聚焦一个问题。修复缺陷时，提供可复现的步骤，尽量添加回归测试。保留其他人的版权声明，确保新增素材可以公开分发。
 3. 提交前在仓库根目录运行以下命令。格式检查应无输出。
 

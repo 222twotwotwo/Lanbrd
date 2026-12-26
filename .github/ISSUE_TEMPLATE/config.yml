@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/222twotwotwo/Lanbrd/security/advisories/new
     about: 涉及未授权访问、隐私泄露或控制权限的问题，请勿公开提交。
   - name: 使用说明和连接排查
-    url: https://github.com/222twotwotwo/Lanbrd#连接排查与限制
+    url: https://github.com/222twotwotwo/Lanbrd/blob/main/README.zh-CN.md#连接排查与限制
     about: 先检查网络、系统版本和已知限制。
