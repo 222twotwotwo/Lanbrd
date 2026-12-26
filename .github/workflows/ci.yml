@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: '1'
+      CC: gcc
+      CXX: g++
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Check formatting and JavaScript
+        run: |
+          $files = gofmt -l .
+          if ($LASTEXITCODE -ne 0 -or $files) { throw "Run gofmt on $files" }
+          node --check web/app.js
+      - run: go mod tidy -diff
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - name: Build Windows GUI
+        run: go build -trimpath -ldflags="-H=windowsgui -s -w" -o dist/Lanbrd.exe .
+      - name: Package with licenses and SHA-256
+        run: ./scripts/package.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: Lanbrd-windows-amd64
+          path: |
+            dist/Lanbrd-windows-amd64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: GitHub Release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Lanbrd-windows-amd64
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" Lanbrd-windows-amd64.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Lanbrd $GITHUB_REF_NAME"

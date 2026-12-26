@@ -1,0 +1,47 @@
+name: 故障报告
+description: 报告连接、画面、声音、控制或传输异常
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容公开可见。请勿上传真实控制链接、二维码、主机窗口截图或未脱敏的日志。
+        如涉及安全问题，请改用[私密报告](https://github.com/222twotwotwo/Lanbrd/security/advisories/new)。
+  - type: input
+    id: version
+    attributes:
+      label: Lanbrd 版本或提交号
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写主机 Windows 版本、控制端系统和浏览器版本。画面问题请补充显卡、屏幕数量和画质设置。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 点击……
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期和实际表现
+      description: 请说明出现频率，以及是否能通过重新连接恢复。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私检查
+      options:
+        - label: 我已清除密钥、二维码、个人数据和其他敏感信息。
+          required: true

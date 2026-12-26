@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1020">
+<title>Lanbrd · 局域网远程桌面</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="welcome">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a7b5ff"/><path d="M8 21V9h16v12h-4m-4-4L24 25" fill="none" stroke="#111730" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 13l2.4 10L22 15Z" fill="#111730"/></svg>Lanbrd <small>LAN / REMOTE</small></div>
+  <section id="card">
+    <svg id="art" viewBox="0 0 360 174" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wallpaper" x2=".9" y2="1"><stop stop-color="#5263d4"/><stop offset="1" stop-color="#171d42"/></linearGradient>
+        <linearGradient id="land" x2=".3" y2="1"><stop stop-color="#c5ceff"/><stop offset="1" stop-color="#6572dc"/></linearGradient>
+        <clipPath id="crop"><rect x="80" y="29" width="172" height="99" rx="5"/></clipPath>
+      </defs>
+      <circle cx="176" cy="87" r="85" stroke="#434e82" stroke-dasharray="3 6"/>
+      <ellipse cx="181" cy="96" rx="169" ry="48" stroke="#34467b" transform="rotate(-13 181 96)"/>
+      <circle cx="34" cy="142" r="4" fill="#71e8ca"/><circle cx="311" cy="40" r="4" fill="#a6b4ff"/>
+      <path d="M155 129v20l-19 5h62l-20-5v-20" fill="#414e87" stroke="#a7b5ff" stroke-linejoin="round" stroke-width="2"/>
+      <rect x="73" y="22" width="186" height="113" rx="10" fill="#222c55" stroke="#bdc9ff" stroke-width="2"/>
+      <g clip-path="url(#crop)"><path fill="url(#wallpaper)" d="M80 29h172v99H80z"/>
+        <circle cx="202" cy="60" r="16" fill="#d8daff"/>
+        <path d="M72 117l59-56 40 37 22-17 62 45v9H67" fill="url(#land)"/>
+        <path d="M79 101l45-21 63 47 53-29 29 21v20H77" fill="#4756ac"/>
+        <path d="M80 122l45-15 27 9 29-12 36 6 46-33v64H80" fill="#293478"/>
+      </g>
+      <rect x="235" y="62" width="51" height="96" rx="10" fill="#10172e" stroke="#a6b4ff" stroke-width="2"/>
+      <rect x="240" y="68" width="41" height="84" rx="6" fill="#1f3950"/>
+      <path d="M251 109l7 7 13-15" stroke="#74f2d1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M255 146h11" stroke="#a3d6de" stroke-width="2" stroke-linecap="round"/>
+      <path d="M116 103l8 34 8-11 13 13 6-6-13-13 11-6Z" fill="#78eccf" stroke="#10152a" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <h1 id="title">连接远程桌面</h1>
+    <div id="address"></div>
+    <p id="description" role="status">请扫描主机二维码或打开完整的专属控制链接。</p>
+    <button id="connect" class="primary">连接桌面</button>
+    <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5"/></svg> 加密直连 · 仅限局域网</div>
+  </section>
+</main>
+<main id="desk" hidden>
+  <div id="workspace">
+  <header>
+    <strong id="name"></strong><output id="stats"></output>
+    <button id="game" aria-pressed="false">游戏</button>
+    <button id="sound" aria-pressed="false">声音</button>
+    <button id="tools">工具</button>
+    <button id="full">全屏</button>
+    <button id="disconnect">断开</button>
+  </header>
+  <section id="stage">
+    <div id="viewport">
+      <div id="surface">
+        <canvas id="screen" width="1280" height="720" tabindex="0" aria-label="远程桌面"></canvas>
+        <div id="cursor" hidden aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="white" stroke="#080b16" stroke-width="1.5" stroke-linejoin="round">
+            <path id="arrow" d="M2 2v19l5-5 3.5 7 4-2-3.5-7h7Z"/>
+            <path id="textCursor" d="M7 1q5 0 5 3 0-3 5-3v2q-4 0-4 2v14q0 2 4 2v2q-5 0-5-3 0 3-5 3v-2q4 0 4-2V5q0-2-4-2Z"/>
+            <path id="hand" d="M7 13V4a2 2 0 0 1 4 0v6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1q4-1 3 4l-2 6H9l-7-9q0-4 5 0Z"/>
+            <path id="cross" d="M11 1h2v10h10v2H13v10h-2V13H1v-2h10Z"/>
+            <path id="resize" d="M1 12l5-5v4h12V7l5 5-5 5v-4H6v4Z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div id="pad" hidden>
+      <div class="arrows">
+        <button data-key="87">W</button><button data-key="65">A</button><button data-key="83">S</button><button data-key="68">D</button>
+      </div>
+      <div class="actions">
+        <button data-key="69">E</button><button data-key="82">R</button><button data-key="16">Shift</button>
+        <button data-button="2">右键</button><button data-button="0">左键</button><button data-key="32">跳跃</button>
+      </div>
+    </div>
+  </section>
+  <footer id="mouseButtons" hidden>
+    <button data-button="0">左键</button><button id="typing">输入</button><button data-button="2">右键</button>
+  </footer>
+  <footer id="shortcuts">
+    <button data-key="27">Esc</button><button data-key="17">Ctrl</button><button data-key="18">Alt</button><button data-key="9">Tab</button><button data-key="8">退格</button><button data-key="13">回车</button>
+  </footer>
+  <aside id="panel" hidden>
+    <div class="row"><h2>控制工具</h2><button id="close">收起</button></div>
+    <button id="privacy" aria-pressed="false" aria-describedby="privacyHint">开启隐私屏保</button>
+    <p id="privacyHint">主机显示图片并静音，断线后仍保持。在主机双按 Enter 可恢复桌面。</p>
+    <div class="row">
+      <select aria-label="屏幕" id="monitor"></select>
+      <select aria-label="画质" id="quality">
+        <option value="0">原画 · 无损</option><option value="2">高清</option><option value="3">均衡</option><option value="1">流畅</option>
+      </select>
+    </div>
+    <div class="row">
+      <output id="resolution" aria-label="传输分辨率"></output>
+      <select aria-label="画面缩放" id="zoom">
+        <option value="0">适应窗口</option><option value="1">1:1 像素</option><option value="2">2 倍放大</option>
+      </select>
+    </div>
+    <div class="row"><button id="switchKeys" aria-pressed="false">快捷键栏</button><button id="lock">锁定鼠标</button></div>
+    <label for="text">文本与剪贴板</label>
+    <textarea id="text" rows="3" maxlength="16000" placeholder="在此粘贴或输入文字"></textarea>
+    <div class="row"><button id="read">读取主机</button><button id="write">写入主机</button><button class="primary" id="type">键入文字</button></div>
+    <div class="row"><h2>传输文件夹</h2><button id="refresh">刷新</button></div>
+    <input type="file" id="file" hidden><button id="upload">上传文件至主机 · 最大 256 MB</button>
+    <div id="files"></div>
+    <p>单指滑动移动鼠标，轻点在指针处左击。长按到左键亮起，再滑动拖动，松手放下。点「右键」右击。双指滑动滚屏，放大后双指平移。游戏模式下滑动转向。锁定鼠标后按 Esc 退出锁定。</p>
+  </aside>
+  <div id="toast" role="status" hidden></div>
+  </div>
+</main>
+</body>
+</html>

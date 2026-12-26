@@ -1,0 +1,26 @@
+name: 功能建议
+description: 说明使用场景并提出改进
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景
+      description: 你用什么设备完成什么任务？当前在哪里遇到了困难？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的改进
+      description: 描述操作步骤和希望看到的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 已尝试的替代方案及局限
+  - type: markdown
+    attributes:
+      value: 请勿附上控制链接、二维码、主机窗口截图或其他私人信息。

@@ -1,0 +1,14 @@
+/dist/
+*.exe
+*.test
+*.out
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
