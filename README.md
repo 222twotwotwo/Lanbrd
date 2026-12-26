@@ -1,79 +1,108 @@
-# Lanbrd · 局域网远程桌面
+# Lanbrd · Remote desktop for Windows over LAN
+
+**English** · [简体中文](README.zh-CN.md)
 
 [![Windows CI](https://github.com/222twotwotwo/Lanbrd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/222twotwotwo/Lanbrd/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-在同一局域网内，用手机或电脑浏览器控制 Windows 桌面。支持多显示器、低延迟音视频、触控板、剪贴板和文件互传。控制端无需安装客户端。
+Control a Windows desktop from a phone or computer on the same local network. Run Lanbrd on the Windows PC and open the link in your browser. You can stream video and audio, switch monitors, use touchpad gestures, share clipboard text, and transfer files in both directions.
 
-**[下载 Windows x64 版](https://github.com/222twotwotwo/Lanbrd/releases/latest)** · [使用方法](#连接) · [连接排查](#连接排查与限制) · [参与开发](CONTRIBUTING.md)
+**[Download for Windows x64](https://github.com/222twotwotwo/Lanbrd/releases/latest)** · [Connect](#connect) · [Troubleshooting](#troubleshooting-and-limitations) · [Contribute](CONTRIBUTING.md)
 
-## 下载与准备
+## Download and setup
 
-1. 主机需要 Windows 10/11 x64，已登录、保持唤醒并能显示桌面。控制端需要支持 WebSocket、Canvas 和 Web Audio 的现代浏览器。
-2. 从 Releases 下载 `Lanbrd-windows-amd64.zip` 和 `SHA256SUMS.txt`。在下载目录用 PowerShell 运行 `Get-FileHash .\Lanbrd-windows-amd64.zip -Algorithm SHA256`，核对结果与校验文件一致后解压。
+1. On the host PC, sign in to Windows 10 or 11 (x64). Keep the PC awake with the desktop visible. On the device you’ll control it from, use a modern browser with WebSocket, Canvas, and Web Audio support.
+2. Download `Lanbrd-windows-amd64.zip` and `SHA256SUMS.txt` from [Releases](https://github.com/222twotwotwo/Lanbrd/releases/latest). In the download folder, run the following command in PowerShell. Compare the hash with the one in `SHA256SUMS.txt` before extracting the ZIP.
+
+   ```powershell
+   Get-FileHash .\Lanbrd-windows-amd64.zip -Algorithm SHA256
+   ```
 
 > [!WARNING]
-> 仅在可信局域网和已获授权的设备上使用。持有链接或二维码即可控制电脑，无需主机再次确认。请勿公开分享主机窗口截图。怀疑链接泄露时立即退出程序，重新启动以更换密钥。
+> Use Lanbrd only on trusted networks and devices you have permission to control. Anyone with the full link or QR code can control the PC without further approval. Keep screenshots of the host window private. If you suspect the link has leaked, quit Lanbrd immediately and restart it to generate a new key.
 
-## 连接
+## Connect
 
-1. 在被控电脑上运行解压后的 `Lanbrd.exe`。启动时仅打开主机图形窗口，显示控制地址、二维码和证书指纹，不弹出命令行窗口。默认 TCP 端口为 47990，占用时会自动选择可用端口。多网卡主机可切换要显示的地址。网络变更后请重启程序。
-2. 用同一子网中的手机或电脑扫码，或使用「复制地址」复制完整的 `https://主机IP:端口/#随机密钥`。程序每次启动生成临时自签名证书，浏览器可能警告证书不受信任。请查看证书详情并与主机显示的 SHA-256 指纹核对，无法确认时停止连接。不要安装根证书或关闭浏览器安全检查。
-3. 浏览器打开专属链接后自动连接，无需主机确认。只输入 IP 和端口无法控制。一次只支持一台设备。完整链接和二维码等同于控制权限，请仅在可信局域网使用，不要公开分享主机窗口截图或浏览器地址。
-4. 可在任一端断开，也可按主机窗口显示的 Ctrl + Alt + F12 快捷键。快捷键注册失败时请使用窗口按钮。断开后同一链接可以重新连接。关闭主机窗口即停止服务，重新启动会更换密钥，旧链接立即失效。
+The host and browser interfaces are in Chinese. This guide includes the on-screen labels alongside their English meanings.
 
-## 控制
+1. Run `Lanbrd.exe` from the extracted folder on the host. A window shows the control link, QR code, and certificate fingerprint. Lanbrd uses TCP port 47990 by default and picks a free port if it’s busy. If the PC has multiple network adapters, select **切换网卡** (Switch adapter) to display another address. Restart Lanbrd after network changes.
+2. On a phone or computer on the same subnet, scan the QR code or use **复制地址** (Copy address) to copy the full link, including the key after `#`. The link looks like `https://host-ip:port/#random-key`.
+3. Lanbrd generates a temporary self-signed certificate each time it starts. If your browser warns about the certificate, compare its SHA-256 fingerprint with the one in the host window. Stop if you can’t verify a match. Keep browser security checks enabled and avoid installing a root certificate.
+4. Opening the full link connects you automatically. The IP address and port alone are insufficient. Only one device can control the host at a time.
+5. Disconnect from either device or press **Ctrl + Alt + F12** on the host. If the shortcut is unavailable, use the button in the host window. The same link still works after you disconnect. Close the host window to stop the service. Restarting it invalidates the previous link.
 
-控制端在画面上单独绘制鼠标。移动时浏览器立即更新指针，主机回传实际坐标进行校正，较早的回执不会覆盖新位置。支持箭头、手形、文本、十字和调整大小等常用形状。自定义系统指针会显示为箭头，游戏隐藏系统指针时也会隐藏本地指针。游戏自己画在画面里的准星、点击结果和拖动的窗口仍需等待新画面。
+## Controls
 
-| 场景 | 操作 |
+The browser draws the pointer locally so it moves immediately. The host sends position corrections, and the browser ignores stale replies. Common pointer shapes include the arrow, hand, text cursor, crosshair, and resize handles. Custom pointers appear as arrows. When a game hides the system pointer, the browser hides it too. In-game crosshairs, click results, and dragged windows update with the video stream.
+
+| Task | How to use it |
 | --- | --- |
-| 电脑鼠标 | 移动鼠标带动主机指针，点击作用于主机指针当前位置。支持左右键、拖动、滚轮和物理键盘。「工具」可锁定鼠标，避免碰到浏览器边缘。浏览器和系统可能拦截部分组合键。 |
-| 手机横屏 | 连接后控制界面自动横向显示。点「全屏」会尝试锁定横屏。浏览器不支持锁定或手机锁定竖屏时，页面自动顺时针旋转，手机顶部朝左使用。手机横屏时左侧是工具栏，右侧是输入和鼠标键。 |
-| 手机触控板 | 单指滑动移动指针，轻点在指针处左击，点「右键」右击。先把指针移到目标，再在画面或空白处长按约 0.42 秒，左键亮起后滑动拖动，松手放下。也可按住「左键」用另一指滑动。双指上下滑动滚屏，放大后双指平移。 |
-| 输入与剪贴板 | 在工具面板内粘贴或输入文本。「键入文字」发往主机当前焦点，单次 4 KB。「读取主机」将剪贴板文本放入面板，「写入主机」覆盖主机文本剪贴板，最大 64 KB。 |
-| 文件互传 | 从主机窗口打开 `%USERPROFILE%\Lanbrd Transfers`，把待发送文件放在顶层。浏览器中打开「工具」刷新下载，或上传不超过 256 MB 的单个文件。不会覆盖同名文件。上传文件会保留在本机，后续获准的控制端也能看到。 |
-| 多显示器 | 「工具」选择连接时检测到的屏幕。更换或增减显示器后请重新连接。 |
-| 游戏 | 点「游戏」默认使用流畅画质。想看清游戏内的小字，可在「工具」切换到均衡或高清。网页打开期间分别记住桌面和游戏的画质。手机横屏滑动转向，虚拟按键映射到 WASD、Shift、E、R、空格和鼠标左右键。电脑端可在「工具」锁定鼠标做相对移动，按 Esc 退出锁定。 |
-| 声音 | 点击「声音」收听主机默认播放设备的系统音频。默认关闭，优先使用 48 kHz 双声道 Opus，目标 128 kbps，每包 10 毫秒。解码不支持时自动使用 16 位双声道 PCM。更换输出设备后请关闭再开启。 |
-| 隐私屏保 | 点击「工具」→「开启隐私屏保」。主机各显示器按原图比例居中铺满图片，不叠加文字，播放设备静音。控制端可看桌面、听声音。断线后主机保持屏保和静音。 |
-| 画质 | 桌面默认「原画 · 无损」，按主机原分辨率传输，最高 30 次更新/秒。画面不变时暂停发图，顶部显示「静止」。流畅、均衡、高清三档的长边上限分别为 1280、1600、2560 像素，使用 H.264 硬件编码时均以 60 fps 为上限。回退到 JPEG 时依次为 60、30、25 fps。实际帧率取决于设备和网络。顶部的往返时间不包含完整采集、编码、解码和显示延迟。 |
-| 缩放 | 打开「工具」可查看当前传输分辨率和实际音视频编码。默认「适应窗口」会缩放整块桌面。文字太小可选「1:1 像素」或「2 倍放大」，用双指平移或拖动滚动条。切回「适应窗口」恢复双指滚屏。 |
+| Mouse and keyboard | Move the mouse to position the host pointer. Clicks land at its current location. You can left-click, right-click, drag, scroll, and use a physical keyboard. Under **工具** (Tools), choose **锁定鼠标** (Lock pointer) to keep the pointer inside the browser. The browser or OS may intercept some shortcuts. |
+| Phone orientation | The controls use landscape mode. Tap **全屏** (Full screen) to request landscape lock. If the browser can’t lock orientation or the phone is locked to portrait, the page rotates clockwise. Hold the phone with its top edge to your left. The toolbar is on the left, with typing and mouse buttons on the right. |
+| Touchpad | Swipe with one finger to move the pointer. Tap to left-click at the pointer or tap **右键** to right-click. To drag, position the pointer, then hold anywhere on the desktop or its margins for about 0.42 seconds. Slide when the left button lights up and lift to drop. You can also hold **左键** (Left button) and swipe with another finger. Swipe vertically with two fingers to scroll, or pan when zoomed in. |
+| Text and clipboard | Type or paste text in Tools. **键入文字** (Type text) sends up to 4 KB to the focused field. **读取主机** (Read from host) copies the host clipboard into the panel. **写入主机** (Write to host) replaces the host clipboard text. Clipboard transfers support up to 64 KB. |
+| File transfers | Open `%USERPROFILE%\Lanbrd Transfers` from the host window. Place files directly in that folder. In Tools, select **刷新** (Refresh) to list downloads, or upload one file at a time, up to 256 MB each. Lanbrd preserves existing files with the same name. Uploaded files remain on the host and are visible to future sessions. |
+| Multiple monitors | In Tools, choose a display detected at connection time. Reconnect if you add, remove, or replace a display. |
+| Games | Select **游戏** (Game) for the Smooth preset. Switch to Balanced or HD in Tools for small text. The page remembers desktop and game presets separately while open. On a phone, swipe to look around and use the on-screen controls for WASD, Shift, E, R, Space, and mouse buttons. On a computer, lock the pointer for relative movement and press Esc to release it. |
+| Audio | Select **声音** (Sound) to listen to the host’s default playback device. Audio is off by default. Lanbrd prefers 48 kHz stereo Opus at 128 kbps with 10 ms packets and falls back to 16-bit stereo PCM if decoding is unavailable. Toggle sound off and on after changing output devices. |
+| Privacy screen | Select **工具 → 开启隐私屏保** (Tools → Enable privacy screen). A centered image fills each host display without stretching or text overlays. Local playback is muted while the remote device can still see the desktop and receive audio. The screen and mute remain active after disconnecting. |
+| Zoom | Tools shows the stream resolution and active codecs. **适应窗口** (Fit to window) shows the whole desktop. Choose **1:1 像素** (Actual pixels) or **2 倍放大** (2× zoom) for small text. Pan with two fingers or use the scrollbars. Switch back to Fit to window to restore two-finger scrolling. |
 
-## 隐私屏保使用说明
+### Video quality
 
-- 主机启动时默认关闭隐私屏保。开启后，等控制端显示「主机已显示屏保并静音」再操作。图片已嵌入 EXE，无需携带外部图片。为便于本机紧急恢复，如果 Ctrl + Alt + F12 被其他程序占用，屏保会提示无法开启。
-- 网络波动、关闭网页、控制端主动断开都不会撤下屏保或取消主机静音。断开后停止桌面和声音传输，重连时显示主机当前的隐私状态。点「声音」可以恢复收听。切换控制端声音不会影响本机静音。
-- 在主机键盘上 600 毫秒内连按两次 Enter，或按 Ctrl + Alt + F12，可以恢复桌面、还原各设备原先的静音状态并断开远程连接。长按和浏览器发来的 Enter 不触发此操作。需要继续远程操作时，在控制端点「隐私」→「关闭隐私屏保」可恢复主机并保持连接。正常退出主机程序也会恢复。强制终止进程可能需要手动取消静音。
-- 隐私模式下收听声音需要 Windows 11 或支持进程音频回环的系统（内部版本 20348 及以上）。声音采集失败不会关闭屏保。受保护音频和 Lanbrd 自身进程树的声音不在采集范围内。
-- 这是应用内屏保，不会修改 Windows 系统屏保设置。远程鼠标移动不会关闭屏保。屏保只处理本机回车键，其他键鼠操作仍可能作用于桌面，也无法保证遮挡 UAC、锁屏、独占全屏或其他置顶窗口。请勿在隐私模式下切换显示器或插拔音频设备。新播放设备可能在下一次检查前短暂发声，使用时请勿手动取消主机静音。
+Choose a preset in **工具** (Tools). Lossless is the desktop default. When the desktop stops changing, Lanbrd pauses frame updates and displays **静止** (Idle).
 
-## 传输协议和性能
+| Preset | Resolution limit | Frame rate limit | Fallback |
+| --- | --- | --- | --- |
+| 原画 · 无损 (Lossless) | Native resolution | 30 updates/s | Lossless PNG |
+| 流畅 (Smooth) | 1280 px on the longer side | 60 fps with hardware H.264 | JPEG at 60 fps |
+| 均衡 (Balanced) | 1600 px on the longer side | 60 fps with hardware H.264 | JPEG at 30 fps |
+| 高清 (HD) | 2560 px on the longer side | 60 fps with hardware H.264 | JPEG at 25 fps |
 
-- 网页和文件使用 HTTPS。控制端与主机在同一个端口建立两条加密 WebSocket（WSS/TCP）连接。大块视频数据走独立连接，声音、控制和指针校正使用另一条连接。视频连接需要当前会话令牌。未引入 WebRTC、UDP 端口或云端中继。
-- 主机优先通过 DXGI 桌面复制采集。原画档保持原始分辨率，按变化区域发送无损 PNG。其他三档用 D3D11 缩放和色彩转换，Windows Media Foundation 硬件编码 H.264，浏览器用 WebCodecs 解码。桌面不变化时跳过重复帧，最多允许两帧等待显示确认。竖屏旋转、驱动不支持或编解码失败时回退到 GDI 和对应的 PNG 或 JPEG。
-- WASAPI 回环采集系统声音。用 Opus 压缩，每个包约 10 毫秒。浏览器用 Web Audio 播放，初始缓冲 25 毫秒，排队超过 80 毫秒时跳过积压的音频。随程序附带的 gopus 许可见服务地址下的 `/gopus-license.txt`。
-- 鼠标在浏览器本地绘制，移动数据采用 9 字节二进制消息。发送积压时短暂合并同方向位移，点击、按键和松开操作前先发出尚未发送的位移。TCP 丢包重传仍会影响延迟。游戏建议使用有线或 5 GHz Wi-Fi 和无边框窗口。
+Actual frame rates depend on both devices and the network. The round-trip time in the toolbar excludes the full cost of capture, encoding, decoding, and display.
 
-## 连接排查与限制
+## Privacy screen
 
-- 主机只绑定私有 IPv4 地址，检查来源子网和访问地址。私有地址也可能属于 VPN 或虚拟网卡。请使用与控制端处在同一子网的地址，关闭应用后不再监听。不要做公网端口映射。
-- 如果本机能打开、其他设备打不开，检查 Wi-Fi 是否启用了访客隔离、是否被 VPN 或代理转发，以及 Windows 防火墙是否允许实际运行的 Lanbrd.exe 在可信专用网络通信。公用网络配置可能会阻止访问。不要关闭防火墙。仅当确认是受信任的家庭或办公网络时，再考虑把相应网络配置为专用。
-- 不支持 UAC 安全桌面、锁屏登录、受保护视频。独占全屏、受保护游戏或高权限窗口可能无法采集或接收输入。没有安装驱动、常驻服务或开机启动项。
-- 这是局域网桌面控制和基础游戏串流实现。尚未实现原生手柄透传、公网穿透或远程唤醒。
+The privacy screen is off by default. The image is built into the executable. Lanbrd requires **Ctrl + Alt + F12** to be available for emergency recovery. If another app owns the shortcut, you won’t be able to enable the privacy screen.
 
-## 源码运行与验证
+- **Before you start**, wait for **主机已显示屏保并静音** (Host screen covered and audio muted) on the remote device.
+- **If the connection drops**, the browser closes, or you disconnect, streaming stops while the host stays covered and muted. Reconnect to see its current state. Select **声音** to resume listening. The browser’s audio switch leaves the host mute setting unchanged.
+- **To recover at the host**, press Enter twice within 600 ms on the physical keyboard or press **Ctrl + Alt + F12**. This uncovers the desktop, restores each device’s previous mute state, and disconnects the remote session. Holding Enter or sending Enter from the browser won’t trigger recovery.
+- **To keep the session open**, select **隐私 → 关闭隐私屏保** (Privacy → Disable privacy screen) in the browser. Quitting the host normally also restores the desktop and audio. If you force the process to stop, you may need to unmute audio manually.
 
-需要 Windows x64、Go 1.27.4 或更新版本和支持 C++17 的 MinGW-w64 GCC/G++，设置 CGO_ENABLED=1。Windows N 版需安装媒体功能包。网页资源编译进单个程序，构建无需 Node.js。
+Listening in privacy mode requires Windows 11 or a system with process audio loopback support (build 20348 or later). Capture excludes protected audio and Lanbrd’s own process tree. If audio capture fails, the privacy screen stays on.
+
+The overlay leaves Windows screensaver settings unchanged. Remote pointer movement won’t dismiss it. The overlay handles only the local Enter gesture, so other local input may still reach the desktop. UAC prompts, the lock screen, exclusive full-screen apps, and other topmost windows may remain visible. Avoid changing displays, connecting or disconnecting audio devices, or manually unmuting the host in privacy mode. A new playback device may briefly produce sound before the next check.
+
+## Streaming and performance
+
+- **Network.** Lanbrd serves the page and files over HTTPS. Two secure WebSocket connections (WSS over TCP) share the same port. One carries video and requires the current session token. The other carries audio, controls, and pointer corrections. Lanbrd uses no WebRTC, UDP ports, or cloud relay.
+- **Video.** The host prefers DXGI Desktop Duplication. Lossless mode sends changed regions as native-resolution PNGs. Other presets use D3D11 for scaling and color conversion, Windows Media Foundation for hardware H.264 encoding, and WebCodecs in the browser for decoding. Lanbrd skips duplicate frames and allows up to two frames awaiting display confirmation. Rotated displays, unsupported drivers, or codec failures can trigger a fallback to GDI capture and PNG or JPEG.
+- **Audio.** WASAPI loopback captures system audio. Opus packets carry about 10 ms each. Web Audio starts with a 25 ms buffer and skips queued audio if the backlog exceeds 80 ms. The host serves the gopus license at `/gopus-license.txt`.
+- **Input.** Pointer movement uses 9-byte binary messages. If the send queue backs up, the browser briefly combines movements in the same direction and sends pending motion before clicks, key presses, or releases. TCP retransmissions can still add latency. For games, try Ethernet or 5 GHz Wi-Fi and a borderless window.
+
+## Troubleshooting and limitations
+
+- **Can’t connect?** The host listens only on private IPv4 addresses and checks the requesting subnet and destination address. VPNs and virtual adapters can also have private addresses. Choose an address on the same subnet as the browser device. Closing the app stops all listeners. Never forward the port to the public internet.
+- **Works only on the host?** Check for Wi-Fi guest isolation, VPN or proxy routing, and Windows Firewall rules for the exact copy of `Lanbrd.exe` you’re running. A public network profile may block access. Keep the firewall enabled. Only switch to a private profile on a trusted home or work network.
+- **Missing video or input?** Lanbrd can’t control the UAC secure desktop, sign in from the lock screen, or capture protected video. Exclusive full-screen apps, protected games, and elevated windows may block capture or input.
+- **Scope.** Lanbrd supports desktop control and basic game streaming on a LAN. It installs no drivers, background services, or startup entries. Native gamepad passthrough, NAT traversal, and Wake-on-LAN are unavailable.
+
+## Build and test from source
+
+Use Windows x64, Go 1.27.4 or later, and MinGW-w64 GCC/G++ with C++17 support. Windows N editions require the Media Feature Pack. The executable embeds the web assets, so building it requires no Node.js installation.
 
 ```powershell
+$env:CGO_ENABLED = "1"
 go run .
 go test ./...
 go vet ./...
 go build -trimpath -ldflags="-H=windowsgui -s -w" -o dist\Lanbrd.exe .
 ```
 
-交互式桌面测试会通过本机回环连接采集约两秒桌面和默认播放设备的声音，不写入音视频文件。需要测试声音时，请确保有音频流正在播放。
+Close the host window after trying `go run .` to continue with the remaining commands.
+
+The optional desktop tests capture the desktop and default playback audio over a local loopback connection for about two seconds. They save no audio or video files. Play some audio during the test if you want to check sound capture.
 
 ```powershell
 $env:LANBRD_TEST = "1"
@@ -81,7 +110,7 @@ go test -run 'Test(Local|Split)Desktop' -count=1 -v
 Remove-Item Env:LANBRD_TEST
 ```
 
-隐私屏保恢复测试会短暂遮住显示器并静音，验证断线后保持、重连状态同步、显式关闭和正常退出时的恢复。
+The optional privacy test briefly covers the displays and mutes audio. It checks persistence after disconnecting, state synchronization on reconnect, and recovery when disabling privacy mode or exiting normally.
 
 ```powershell
 $env:LANBRD_PRIVACY_TEST = "1"
@@ -89,8 +118,8 @@ go test -run TestPrivacyRestore -count=1 -v
 Remove-Item Env:LANBRD_PRIVACY_TEST
 ```
 
-## 贡献与许可
+## Contributing and license
 
-欢迎[反馈问题或建议](https://github.com/222twotwotwo/Lanbrd/issues/new/choose)。提交 PR 前请阅读[贡献指南](CONTRIBUTING.md)和[社区行为准则](CODE_OF_CONDUCT.md)。涉及安全或隐私的问题请按[安全政策](SECURITY.md)私密报告。
+[Report a bug or suggest a feature](https://github.com/222twotwotwo/Lanbrd/issues/new/choose). Before submitting a pull request, read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). Please report security and privacy concerns privately as described in the [security policy](SECURITY.md).
 
-Lanbrd 采用 [MIT 许可证](LICENSE)。第三方组件保留原有许可，发布包内的 `THIRD_PARTY_NOTICES.txt` 收录 Go 标准库和所用 Go 模块的许可文本。
+Lanbrd is available under the [MIT License](LICENSE). Third-party components retain their own licenses. Each release includes `THIRD_PARTY_NOTICES.txt` with the licenses for the Go standard library and the Go modules used in the build.
