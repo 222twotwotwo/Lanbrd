@@ -3,8 +3,8 @@ module github.com/222twotwotwo/Lanbrd
 go 1.27.4
 
 require (
-	github.com/egoist/mygo v0.10.0
-	github.com/go-ole/go-ole v1.2.6
+	github.com/egoist/mygo v0.11.1
+	github.com/go-ole/go-ole v1.3.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/lxn/win v0.0.0-20210218163916-a377121e959e
 	github.com/moutend/go-wca v0.3.0
