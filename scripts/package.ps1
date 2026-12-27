@@ -15,6 +15,6 @@ $notices = @(
 $notices -join "`n`n" | Set-Content -Encoding utf8 dist/THIRD_PARTY_NOTICES.txt
 
 $zip = 'Lanbrd-windows-amd64.zip'
-Compress-Archive -LiteralPath dist/Lanbrd.exe, README.md, LICENSE, dist/THIRD_PARTY_NOTICES.txt -DestinationPath "dist/$zip" -Force
+Compress-Archive -LiteralPath dist/Lanbrd.exe, README.md, README.zh-CN.md, LICENSE, dist/THIRD_PARTY_NOTICES.txt -DestinationPath "dist/$zip" -Force
 $hash = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $zip" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
